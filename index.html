@@ -176,6 +176,54 @@
     transition: transform .3s; font-weight: 500; }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
+  .order-wrap { max-width: 800px; margin: 0 auto; }
+  .product-card { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 600px; margin: 25px auto 0;
+    padding: 18px; background: white; border: none; border-radius: 20px; box-shadow: 0 3px 12px rgba(0,0,0,0.1); cursor: pointer; }
+  .card-imgs { display: flex; gap: 10px; width: 100%; }
+  .card-imgs img { width: 50%; aspect-ratio: 1; object-fit: contain; border-radius: 14px; background: #eee; }
+  .card-cta { background: var(--maroon); color: var(--cream); border-radius: 50px; padding: 10px 32px; font-weight: 600; margin-top: 8px; }
+  #shop .shop-layout { grid-template-columns: 1fr; max-width: 600px; }
+  #shop .cart-box { position: static; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 25px 0 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; max-width: 1200px; margin: auto; }
+  .grid .product-card { max-width: none; margin: 0; padding: 12px; justify-content: flex-start; }
+  .card-name { font-weight: 700; color: var(--maroon); margin: 8px 0; text-align: center; }
+  .grid .product-img, .grid .no-img { aspect-ratio: 1; }
+  .grid .price-tags { justify-content: center; font-size: 13px; }
+  .no-img { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16/9; background: #eee; color: #999; border-radius: 14px; }
+
+  .field { padding: 10px 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 10px; background: white; width: 100%; }
+  .option-label select.field { width: auto; }
+  .shirt-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 2px solid #eee; border-radius: 14px; padding: 12px; margin-top: 12px; }
+  .shirt-form b, .shirt-form .colors, .shirt-form .jersey-preview { grid-column: 1 / -1; }
+  .jersey-preview.mini { margin-top: 0; padding: 8px; }
+  .jersey-preview.mini .pv-name { font-size: 32px; min-height: 40px; }
+  .jersey-preview.mini .pv-number { font-size: 44px; }
+
+  .tabs { position: relative; }
+  .cat-toggle { min-width: 240px; border-color: var(--maroon); color: var(--maroon); }
+  .cat-menu { display: none; position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 240px; z-index: 50;
+    background: white; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); overflow: hidden; }
+  .cat-menu.show { display: block; }
+  .cat-menu button { display: block; width: 100%; padding: 12px; border: none; background: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .cat-menu button:hover { background: var(--cream); }
+  .cat-menu button.active { background: var(--maroon); color: var(--cream); }
+
+  .unit-price { color: #000; font-weight: 700; font-size: 17px; }
+  .promo-price { color: #000; font-size: 14px; margin-top: 4px; }
+  .promo-price s { color: #888; margin: 0 4px; }
+  .promo-price b { color: var(--maroon); font-size: 18px; }
+
+  .grid .product-card { position: relative; }
+  .promo-badge { position: absolute; top: 6px; right: 6px; background: #E31B23; color: white; font-weight: 700; font-size: 13px; border-radius: 50px; padding: 4px 12px; z-index: 2; }
+
+  .cart-group { border-bottom: 1px solid #eee; padding: 10px 0; font-size: 14px; }
+  .cart-group summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+  .cart-group summary::-webkit-details-marker { display: none; }
+  .cart-group .more { color: var(--maroon); font-weight: 600; white-space: nowrap; }
+  .cart-group .cart-item { padding-left: 10px; border-bottom: none; }
+
   @media (max-width: 850px) {
     .shop-layout { grid-template-columns: 1fr; }
     .cart-box { position: static; }
@@ -203,7 +251,8 @@
   </div>
   <div class="nav-buttons">
     <button class="nav-btn active" id="btn-home" onclick="showPage('home')"><span class="icon">🏠</span> หน้าแรก</button>
-    <button class="nav-btn" id="btn-shop" onclick="showPage('shop')"><span class="icon">🛒</span> สั่งซื้อสินค้า (<span id="cartCount">0</span>)</button>
+    <button class="nav-btn" id="btn-shop" onclick="showPage('shop')"><span class="icon">🛒</span> สินค้าในตะกร้า (<span id="cartCount">0</span>)</button>
+    <button class="nav-btn" id="btn-track" onclick="showPage('track')"><span class="icon">📦</span> เช็กสถานะ</button>
   </div>
 </header>
 
@@ -216,58 +265,56 @@
       <button class="slider-btn next" onclick="moveSlide(1)">❯</button>
       <div class="slider-dots" id="sliderDots"></div>
     </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="productGrid"></div>
   </div>
 </div>
 
-<!-- ===== หน้าสั่งซื้อ ===== -->
+<!-- ===== หน้ารายละเอียดสั่งซื้อ ===== -->
+<div id="order" class="page">
+  <div class="shop-wrap">
+    <div class="order-wrap">
+      <button class="back-btn" onclick="showPage('home')">← กลับหน้าแรก</button>
+      <div class="panel">
+        <div id="productImg"></div>
+        <div class="product-title" id="pTitle"></div>
+        <div class="price-tags" id="pPrice"></div>
+        <div id="colorBlock"><span class="option-label" id="colorLabel"></span><div class="options" id="colorOptions"></div></div>
+        <div id="sizeBlock">
+          <span class="option-label">เลือกไซส์ <button class="size-chart-btn" onclick="openSizeChart()">📏 ดูตารางไซส์</button></span>
+          <div class="options" id="sizeOptions"></div>
+        </div>
+        <div class="size-detail" id="sizeDetail"></div>
+        <div id="jerseyBlock">
+          <span class="option-label">จำนวนที่ต้องการ
+            <select id="jerseyCount" class="field" onchange="setJerseyCount(this.value)"></select>
+            <button class="size-chart-btn" id="multiChartBtn" onclick="openSizeChart()">📏 ดูตารางไซส์</button>
+          </span>
+          <div class="hint" id="jerseyHint">ชื่อ: ไม่เกิน 8 ตัว ใช้ได้เฉพาะภาษาอังกฤษ ตัวเลข เว้นวรรค จุด และขีด (-) · เบอร์ 0–99 ไม่บังคับ</div>
+          <div id="jerseyForms"></div>
+        </div>
+        <div id="qtyBlock">
+          <span class="option-label">จำนวน</span>
+          <div class="input-row"><input type="number" id="qty" min="1" max="50" value="1"></div>
+        </div>
+        <button class="add-btn" onclick="addToCart()">➕ เพิ่มลงตะกร้า</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== หน้าตะกร้า ===== -->
 <div id="shop" class="page">
   <div class="shop-wrap">
     <div class="shop-layout">
 
-      <div class="panel">
-        <img class="product-img" id="productImg" src="" alt="Pharmacy Core Jersey">
-        <div class="product-title">Pharmacy Core Jersey</div>
-        <div class="price-tags">
-          <span class="price-tag">1 ตัว 319฿</span>
-          <span class="price-tag hot">🔥 2 ตัว 600฿ (คละสีได้)</span>
-        </div>
-
-        <span class="option-label">1. เลือกสี</span>
-        <div class="options" id="colorOptions"></div>
-
-        <span class="option-label">2. เลือกไซส์
-          <button class="size-chart-btn" onclick="openSizeChart()">📏 ดูตารางไซส์</button>
-        </span>
-        <div class="options" id="sizeOptions"></div>
-        <div class="size-detail" id="sizeDetail"></div>
-
-        <span class="option-label">3. ชื่อหลังเสื้อ (ไม่เกิน 8 ตัวอักษร)</span>
-        <div class="input-row">
-          <input type="text" id="backName" maxlength="8" placeholder="เช่น NAME" oninput="onNameInput(this)" autocomplete="off">
-          <span class="counter" id="nameCounter">0/8</span>
-        </div>
-        <div class="hint">* ใช้ได้เฉพาะภาษาอังกฤษ ตัวเลข เว้นวรรค จุด และขีด (-)<br>แต่ละตัวใส่ชื่อต่างกันได้: เลือกสีและไซส์ พิมพ์ชื่อ แล้วกดเพิ่มลงตะกร้าทีละตัว</div>
-
-        <span class="option-label">4. เบอร์เสื้อ (0–99) ไม่บังคับ</span>
-        <div class="input-row">
-          <input type="text" id="backNumber" maxlength="2" placeholder="เว้นว่างได้" inputmode="numeric" oninput="onNumberInput(this)" autocomplete="off">
-        </div>
-
-        <div class="jersey-preview" id="jerseyPreview">
-          <div class="pv-name" id="pvName">name</div>
-          <div class="pv-number" id="pvNumber"></div>
-          <div class="pv-label">PREVIEW หลังเสื้อ</div>
-        </div>
-
-        <button class="add-btn" onclick="addToCart()">➕ เพิ่มลงตะกร้า</button>
-      </div>
-
       <div class="panel cart-box">
-        <h2>🛒 ตะกร้าสินค้า</h2>
+        <h2>🛒 สินค้าในตะกร้า</h2>
         <div id="cartItems"></div>
         <div class="summary" id="summary"></div>
         <div class="promo-hint" id="promoHint">💡 เพิ่มอีก 1 ตัว ได้ราคา 2 ตัว 600฿ ประหยัด 38฿!</div>
         <button class="pay-btn" id="payBtn" onclick="openCheckout()" disabled>💳 ดำเนินการสั่งซื้อ</button>
+        <button class="back-btn" onclick="showPage('home')">← เลือกสินค้าต่อ</button>
       </div>
 
     </div>
@@ -280,9 +327,19 @@
 </footer>
 
 <!-- ===== Modal ตารางไซส์ ===== -->
+<div id="track" class="page">
+  <div style="max-width:460px; margin:24px auto; padding:20px; background:#fff; color:#222; border-radius:14px">
+    <h2>📦 เช็กสถานะออเดอร์</h2>
+    <div class="form-group"><label>เลขออเดอร์</label><input type="text" id="trackId" placeholder="RX12345678"></div>
+    <div class="form-group"><label>เบอร์โทรที่ใช้สั่ง</label><input type="tel" id="trackPhone" maxlength="10"></div>
+    <button class="confirm-btn" id="trackBtn" onclick="checkStatus()">ตรวจสอบ</button>
+    <div id="trackResult" style="margin-top:14px; white-space:pre-line; line-height:1.7"></div>
+  </div>
+</div>
+
 <div class="modal" id="sizeChartModal">
   <div class="modal-content">
-    <h2>📏 ตารางไซส์ (เสื้อขนาดผู้ชาย)</h2>
+    <h2>📏 ตารางไซส์ </h2>
     <table class="size-table">
       <tr><th>ไซส์</th><th>รอบอก (นิ้ว)</th><th>ความยาว (นิ้ว)</th></tr>
       <tbody id="sizeTableBody"></tbody>
@@ -306,7 +363,15 @@
       <div class="form-group"><label>ชื่อ-นามสกุล *</label><input type="text" id="custName"></div>
       <div class="form-group"><label>เบอร์โทร *</label><input type="tel" id="custPhone" maxlength="10" placeholder="0812345678"></div>
       <div class="form-group"><label>Line ID / Instagram</label><input type="text" id="custContact" placeholder="(ไม่บังคับ)"></div>
-      <div class="form-group"><label>ที่อยู่จัดส่ง *</label><textarea id="custAddress" rows="3"></textarea></div>
+      <div class="form-group"><label>การรับสินค้า *</label>
+        <select id="delivery" onchange="onDelivery()" style="width:100%; padding:10px; font-size:16px; border-radius:8px">
+          <option value="">-- เลือกวิธีรับสินค้า --</option>
+          <option value="pickup">นัดรับที่คณะ (ฟรี)</option>
+          <option value="post">ส่งไปรษณีย์ (+40 บาท)</option>
+        </select>
+        <small id="pickupNote" style="display:none">วันและจุดนัดรับจะแจ้งให้ทราบภายหลัง</small>
+      </div>
+      <div class="form-group" id="addressGroup" style="display:none"><label>ที่อยู่จัดส่ง *</label><textarea id="custAddress" rows="3"></textarea></div>
       <button class="confirm-btn" onclick="goToPayment()">ถัดไป: ชำระเงิน ➜</button>
       <button class="back-btn" onclick="closeModal()">ยกเลิก</button>
     </div>
@@ -318,6 +383,7 @@
         <div>สแกนจ่ายผ่านพร้อมเพย์</div>
         <img id="qrImage" src="" alt="PromptPay QR">
         <div class="qr-amount">฿<span id="qrAmount">0</span></div>
+        <button type="button" class="back-btn" onclick="saveQR()">⬇️ บันทึกรูป QR</button>
       </div>
       <label class="upload-box" id="uploadBox">
         <input type="file" id="slipFile" accept="image/*" onchange="handleSlip(this)">
@@ -333,7 +399,7 @@
       <div class="check">✅</div>
       <h2>สั่งซื้อสำเร็จ!</h2>
       <p style="margin:10px 0">เลขออเดอร์: <b id="orderIdText"></b></p>
-      <p style="color:#777">ทางร้านจะตรวจสอบสลิปและติดต่อกลับโดยเร็วที่สุด<br>กรุณาแคปหน้าจอนี้เก็บไว้ 📸</p>
+      <p style="color:#777">ทางร้านจะตรวจสอบสลิปและติดต่อกลับโดยเร็วที่สุด<br>กรุณาแคปหน้าจอนี้เก็บไว้ 📸<br>ใช้เลขออเดอร์และเบอร์โทรเช็กสถานะได้</p>
       <button class="confirm-btn" onclick="closeModal()">ปิด</button>
     </div>
   </div>
@@ -344,29 +410,52 @@
 <script>
 // ================== ⚙️ ตั้งค่าร้าน ==================
 const PROMPTPAY_ID = "0626180666";                    // 👈 เบอร์/เลขบัตรพร้อมเพย์
-const SCRIPT_URL   = "https://script.google.com/macros/s/AKfycbylb_c3NE1e73FK_EdbaYg7aZxpB4LWuGna7TuroeyMAvUKSOKluPG0E9DjHwguZNNh/exec"; // 👈 URL จาก Apps Script
+const SCRIPT_URL   = "https://script.google.com/macros/s/AKfycbzmVi8rcQMPpolViUwIOfDSqmQjgRZz9m2SjMFx5LYkqhzuiydlnmnwAnBmWZG5LuO9/exec"; // 👈 URL จาก Apps Script
 
-const PRICE_ONE  = 319;
-const PRICE_PAIR = 600;
 const NAME_MAX   = 8;
 
-const COLORS = {
-  black: { label: "สีดำ",  swatch: "#111",    img: "jersey-black.jpeg" },
-  cream: { label: "สีครีม", swatch: "#F1E8D6", img: "jersey-cream.jpeg" },
-};
+const C = { black:["สีดำ","#111"], white:["สีขาว","#fff"], cream:["สีครีม","#F1E8D6"], blue:["สีฟ้า","#7EC0EE"],
+  pink:["สีชมพู","#F4A7B9"], red:["สีแดง","#C0392B"], brown:["สีน้ำตาล","#7B4F2C"], navy:["สีน้ำเงิน","#1B2A6B"] };
 
-// ไซส์ตามตารางจริง [ไซส์, รอบอก, ความยาว]
-const SIZES = [
-  ["SS", 36, 24], ["S", 38, 26], ["M", 40, 27], ["L", 42, 28],
-  ["XL", 44, 29], ["2XL", 46, 30], ["3XL", 48, 31], ["4XL", 50, 32],
-  ["5XL", 52, 32], ["6XL", 54, 32], ["7XL", 56, 32],
+// ไซส์ [ไซส์, รอบอก, ความยาว]
+const JERSEY_SIZES = [
+  ["SS",36,24],["S",38,26],["M",40,27],["L",42,28],["XL",44,29],["2XL",46,30],["3XL",48,31],
+  ["4XL",50,32],["5XL",52,32],["6XL",54,32],["7XL",56,32],
 ];
+const CREW_SIZES = [["S",36,24],["M",38,27],["L",40,29],["XL",44,31],["2XL",48,32],["3XL",52,36]];
 
-const BANNERS = ["banner1.png", "banner2.png", "banner3.png"];
+const CATS = ["ทั้งหมด","เสื้อ","กางเกง","หมวก","ของสะสม","chill&pill"];
+const PRODUCTS = [
+  { id:"jersey", cat:"เสื้อ", name:"Pharmacy Core Jersey", price:319, bundle:[2,600], colors:["black","cream"], sizes:JERSEY_SIZES, jersey:true },
+  { id:"crew",   cat:"เสื้อ", name:"เสื้อ Pharma Crew", price:219, colors:["white","black"], sizes:CREW_SIZES },
+  { id:"quote",  cat:"เสื้อ", name:"เสื้อ Pharma quote", price:159, colors:["black"], sizes:CREW_SIZES.filter(z => z[0] === "3XL") },
+  { id:"zoo",    cat:"เสื้อ", name:"เสื้อ Pharma Zoo", price:159, colors:["white"], sizes:CREW_SIZES },
+  { id:"elephant", cat:"กางเกง", name:"กางเกงช้าง RxSWU", price:249 },
+  { id:"legacy", cat:"กางเกง", name:"กางเกง Legacy", price:249, colors:["cream","black"], note:"Freesize · เอว 25-44\" · สะโพก 46\" · ยาว 37\"" },
+  { id:"bucket", cat:"หมวก", name:"หมวก Pharmie Bucket", price:169, colors:["white"] },
+  { id:"vibez",  cat:"หมวก", name:"หมวก Pharma Vibez", price:179, colors:["blue","brown","cream"] },
+  { id:"hidamari", cat:"ของสะสม", name:"พวงกุญแจ Hidamari", price:79, bundle:[4,299] },
+  { id:"sticker", cat:"ของสะสม", name:"สติ๊กเกอร์", price:7, bundle:[3,20], designs:["ลาย 1","ลาย 2","ลาย 3","ลาย 4"] },
+  { id:"tumbler", cat:"chill&pill", name:"แก้วเก็บความเย็น chill&pill", price:299, colors:["black","pink"] },
+  { id:"umbrella", cat:"chill&pill", name:"ร่ม chill&pill", price:139, colors:["black"] },
+  { id:"bag", cat:"chill&pill", name:"กระเป๋า chill&pill", price:389, colors:["red","brown","black","navy"] },
+];
+const byId = id => PRODUCTS.find(p => p.id === id);
+// ชื่อไฟล์รูป: สินค้า-สี.jpeg (เสื้อ jersey ใช้ชื่อเดิม) หรือ สินค้า.jpeg
+const imgOf = (p, color) => (p.jersey ? "jersey" : p.id) + (color ? "-" + color : "") + ".jpeg";
+const imgTag = (p, color) => `<img class="product-img" src="${imgOf(p, color)}" alt="${p.name}" onerror="this.outerHTML='<span class=&quot;no-img&quot;>รอรูปสินค้า</span>'">`;
+const priceTags = p => `<span class="price-tag">${p.price}฿</span>` +
+  (p.bundle ? `<span class="price-tag hot">🔥 ${p.bundle[0]} ชิ้น ${p.bundle[1]}฿</span>` : "");
+
+const BANNERS = ["banner1.png"];
 
 // ================== ตัวแปรระบบ ==================
 let cart = [];
-let selected = { color: "black", size: null };
+let selected = { id: "jersey", color: null, size: null, design: null };
+let currentCat = "ทั้งหมด";
+let shirts = [];   // รายละเอียดสินค้าทีละชิ้น
+// สินค้าที่ต้องเลือกแยกทีละชิ้น
+const isMulti = p => !!(p.jersey || p.designs || (p.colors && p.colors.length > 1) || (p.sizes && p.sizes.length > 1));
 let slipData = null;
 
 // ================== สลับหน้า ==================
@@ -374,7 +463,7 @@ function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("btn-" + id).classList.add("active");
+  document.getElementById("btn-" + (id === "order" ? "home" : id)).classList.add("active");
   window.scrollTo(0, 0);
 }
 
@@ -398,44 +487,110 @@ function startAutoSlide() {
   slideTimer = setInterval(() => { currentSlide = (currentSlide + 1) % BANNERS.length; updateSlider(); }, 4000);
 }
 
+// ================== หน้าแรก: แท็บและสินค้า ==================
+function renderHome() {
+  document.getElementById("tabs").innerHTML = `
+    <button type="button" class="opt-btn cat-toggle" aria-expanded="false" onclick="toggleCats(event)">หมวดหมู่: ${currentCat} ▾</button>
+    <div class="cat-menu" id="catMenu">${CATS.map((c, i) =>
+      `<button type="button" class="${c === currentCat ? "active" : ""}" onclick="selectCat(${i})">${c}</button>`).join("")}</div>`;
+  document.getElementById("productGrid").innerHTML = PRODUCTS.filter(p => currentCat === "ทั้งหมด" || p.cat === currentCat).map(p => `
+    <div class="product-card" onclick="openProduct('${p.id}')">
+      ${p.bundle ? `<span class="promo-badge">Promotion</span>` : ""}
+      ${imgTag(p, p.colors && p.colors[0])}
+      <div class="card-name">${p.name}</div>
+      ${cardPrice(p)}
+    </div>`).join("");
+}
+// ราคาบนการ์ดหน้าแรก: ราคาต่อชิ้น และโปร (ราคาปกติขีดฆ่า)
+const cardPrice = p => `<div class="unit-price">${p.price}฿</div>` +
+  (p.bundle ? `<div class="promo-price">${p.bundle[0]} ชิ้น <s>${p.price * p.bundle[0]}฿</s> <b>${p.bundle[1]}฿</b></div>` : "");
+function selectCat(i) { currentCat = CATS[i]; renderHome(); }
+function toggleCats(e) {
+  e.stopPropagation();
+  const open = document.getElementById("catMenu").classList.toggle("show");
+  e.currentTarget.setAttribute("aria-expanded", open);
+}
+// กดที่อื่นแล้วปิดเมนู
+document.addEventListener("click", () => document.getElementById("catMenu").classList.remove("show"));
+
 // ================== ตัวเลือกสินค้า ==================
+function openProduct(id) {
+  const p = byId(id);
+  const only = list => list && list.length === 1 ? list[0] : null;
+  selected = { id, color: p.colors ? p.colors[0] : null, size: p.sizes ? (only(p.sizes) || [null])[0] : null, design: null };
+  document.getElementById("qty").value = 1;
+  if (isMulti(byId(id))) {
+    shirts = [];
+    document.getElementById("jerseyCount").innerHTML = Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${i + 1} ชิ้น</option>`).join("");
+    setJerseyCount(1);
+  }
+  renderOptions();
+  showPage("order");
+}
 function renderOptions() {
-  document.getElementById("colorOptions").innerHTML = Object.entries(COLORS).map(([key, c]) => `
-    <button class="opt-btn ${selected.color === key ? "active" : ""}" onclick="selectColor('${key}')">
-      <span class="swatch" style="background:${c.swatch}"></span>${c.label}
-    </button>`).join("");
-
-  document.getElementById("sizeOptions").innerHTML = SIZES.map(([s]) => `
-    <button class="opt-btn ${selected.size === s ? "active" : ""}" onclick="selectSize('${s}')">${s}</button>`).join("");
-
-  const sz = SIZES.find(([s]) => s === selected.size);
-  document.getElementById("sizeDetail").textContent =
-    sz ? `ไซส์ ${sz} : รอบอก ${sz[1]}" · ความยาว ${sz[2]}"` : "";
-
-  document.getElementById("productImg").src = COLORS[selected.color].img;
-  document.getElementById("jerseyPreview").classList.toggle("cream", selected.color === "cream");
+  const p = byId(selected.id);
+  const show = (el, on) => document.getElementById(el).style.display = on ? "block" : "none";
+  const multi = isMulti(p);
+  show("colorBlock", !multi && p.colors); show("sizeBlock", !multi && p.sizes); show("jerseyBlock", multi); show("qtyBlock", !multi);
+  document.getElementById("jerseyHint").style.display = p.jersey ? "block" : "none";
+  document.getElementById("multiChartBtn").style.display = p.sizes ? "inline-block" : "none";
+  document.getElementById("pTitle").textContent = p.name;
+  document.getElementById("pPrice").innerHTML = priceTags(p);
+  document.getElementById("productImg").innerHTML = imgTag(p, selected.color);
+  document.getElementById("colorLabel").textContent = p.designs ? "เลือกลาย" : "เลือกสี";
+  document.getElementById("colorOptions").innerHTML = p.designs
+    ? p.designs.map((d, i) => `<button class="opt-btn ${selected.design === d ? "active" : ""}" onclick="selectDesign(${i})">${d}</button>`).join("")
+    : (p.colors || []).map(k => `<button class="opt-btn ${selected.color === k ? "active" : ""}" onclick="selectColor('${k}')"><span class="swatch" style="background:${C[k][1]}"></span>${C[k][0]}</button>`).join("");
+  document.getElementById("sizeOptions").innerHTML = (p.sizes || []).map(([z]) =>
+    `<button class="opt-btn ${selected.size === z ? "active" : ""}" onclick="selectSize('${z}')">${z}</button>`).join("");
+  const sz = p.sizes && p.sizes.find(([z]) => z === selected.size);
+  document.getElementById("sizeDetail").textContent = sz ? `ไซส์ ${sz[0]} : รอบอก ${sz[1]}" · ความยาว ${sz[2]}"` : (p.note || "");
 }
 function selectColor(c) { selected.color = c; renderOptions(); }
-function selectSize(s)  { selected.size = s;  renderOptions(); }
-
-function onNameInput(el) {
-  el.value = el.value.replace(/[^A-Za-z0-9 .\-]/g, "").slice(0, NAME_MAX);
-  const len = el.value.length;
-  const counter = document.getElementById("nameCounter");
-  counter.textContent = `${len}/${NAME_MAX}`;
-  counter.classList.toggle("full", len === NAME_MAX);
-  document.getElementById("pvName").textContent = el.value || "name";
-}
+function selectSize(z)  { selected.size = z;  renderOptions(); }
+function selectDesign(i) { selected.design = byId(selected.id).designs[i]; renderOptions(); }
 
 function cleanNumber(v) { return v.replace(/[^0-9]/g, "").slice(0, 2); }
-function onNumberInput(el) {
-  el.value = cleanNumber(el.value);
-  document.getElementById("pvNumber").textContent = el.value;
+
+function setJerseyCount(n) {
+  n = Number(n);
+  const p = byId(selected.id);
+  while (shirts.length < n) shirts.push({ color: p.colors ? p.colors[0] : null, design: null,
+    size: p.sizes && p.sizes.length === 1 ? p.sizes[0][0] : "", backName: "", backNumber: "" });
+  shirts.length = n;   // ข้อมูลชิ้นที่กรอกไว้แล้วไม่หาย
+  renderShirts();
+}
+function renderShirts() {
+  const p = byId(selected.id);
+  const select = (i, key, first, list, value) => `<select class="field" onchange="setShirt(${i}, '${key}', this.value)">${first ? `<option value="">${first}</option>` : ""}${list.map(([v, label]) => `<option value="${v}" ${value === v ? "selected" : ""}>${label}</option>`).join("")}</select>`;
+  document.getElementById("jerseyForms").innerHTML = shirts.map((t, i) => `
+    <div class="shirt-form">
+      <b>ชิ้นที่ ${i + 1}</b>
+      ${p.colors ? `<div class="options colors">${p.colors.map(k => `<button type="button" class="opt-btn ${t.color === k ? "active" : ""}" onclick="pickColor(${i}, '${k}')"><span class="swatch" style="background:${C[k][1]}"></span>${C[k][0]}</button>`).join("")}</div>` : ""}
+      ${p.designs ? select(i, "design", "-- เลือกลาย --", p.designs.map(d => [d, d]), t.design) : ""}
+      ${p.sizes ? select(i, "size", "-- เลือกไซส์ --", p.sizes.map(([z, chest, len]) => [z, `${z} (อก ${chest}" ยาว ${len}")`]), t.size) : ""}
+      ${p.jersey ? `
+      <input class="field" placeholder="ชื่อหลังเสื้อ" maxlength="${NAME_MAX}" value="${t.backName}" autocomplete="off" oninput="this.value = cleanName(this.value); setShirt(${i}, 'backName', this.value)">
+      <input class="field" placeholder="เบอร์ (ไม่บังคับ)" maxlength="2" inputmode="numeric" value="${t.backNumber}" autocomplete="off" oninput="this.value = cleanNumber(this.value); setShirt(${i}, 'backNumber', this.value)">
+      <div class="jersey-preview mini ${t.color === "cream" ? "cream" : ""}" id="pv${i}">${previewHTML(t)}</div>` : ""}
+    </div>`).join("");
+}
+const previewHTML = t => `<div class="pv-name">${t.backName || "name"}</div><div class="pv-number">${t.backNumber}</div>`;
+function pickColor(i, k) { setShirt(i, "color", k); renderShirts(); }
+function setShirt(i, key, value) {
+  shirts[i][key] = value;
+  const p = byId(selected.id);
+  if (p.jersey) {
+    const pv = document.getElementById("pv" + i);
+    pv.innerHTML = previewHTML(shirts[i]);
+    pv.classList.toggle("cream", shirts[i].color === "cream");
+  }
+  if (key === "color") document.getElementById("productImg").innerHTML = imgTag(p, value);
 }
 
 // ================== ตารางไซส์ ==================
 function openSizeChart() {
-  document.getElementById("sizeTableBody").innerHTML = SIZES.map(([s, chest, len]) => `
+  document.getElementById("sizeTableBody").innerHTML = byId(selected.id).sizes.map(([s, chest, len]) => `
     <tr class="${selected.size === s ? "highlight" : ""}">
       <td><b>${s}</b></td><td>${chest}</td><td>${len}</td>
     </tr>`).join("");
@@ -444,22 +599,32 @@ function openSizeChart() {
 function closeSizeChart() { document.getElementById("sizeChartModal").classList.remove("show"); }
 
 // ================== ตะกร้า ==================
-function calcPrice(qty) {
-  return Math.floor(qty / 2) * PRICE_PAIR + (qty % 2) * PRICE_ONE;
+function calcPrice(items = cart) {
+  return PRODUCTS.reduce((sum, p) => {
+    const n = items.filter(it => it.id === p.id).length;
+    const [q, price] = p.bundle || [Infinity, 0];
+    return sum + (p.bundle ? Math.floor(n / q) * price + (n % q) * p.price : n * p.price);
+  }, 0);
+}
+function describe(it) {
+  return [it.color && C[it.color][0], it.design, it.size && "ไซส์ " + it.size].filter(Boolean).join(" · ");
 }
 
 function addToCart() {
-  const nameInput = document.getElementById("backName");
-  const backName = nameInput.value.trim();
-  const numInput = document.getElementById("backNumber");
-  const backNumber = numInput.value;
-
-  if (!selected.size) { showToast("⚠️ กรุณาเลือกไซส์"); return; }
-  if (!backName)      { showToast("⚠️ กรุณากรอกชื่อหลังเสื้อ"); nameInput.focus(); return; }
-
-  cart.push({ color: selected.color, size: selected.size, backName, backNumber });
-  numInput.value = ""; onNumberInput(numInput);
-  nameInput.value = ""; onNameInput(nameInput);
+  const p = byId(selected.id);
+  if (isMulti(p)) {
+    const bad = shirts.findIndex(t => (p.sizes && !t.size) || (p.designs && !t.design) || (p.jersey && !t.backName.trim()));
+    if (bad >= 0) { showToast(`⚠️ ชิ้นที่ ${bad + 1}: กรุณาเลือกหรือกรอกให้ครบ`); return; }
+    shirts.forEach(t => cart.push({ ...t, id: p.id, backName: t.backName.trim() }));
+    shirts = [];
+    document.getElementById("jerseyCount").value = 1;
+    setJerseyCount(1);
+  } else {
+    const n = Math.floor(Number(document.getElementById("qty").value));
+    if (!(n >= 1 && n <= 50))          { showToast("⚠️ จำนวนต้องเป็น 1-50"); return; }
+    for (let i = 0; i < n; i++) cart.push({ id: p.id, color: selected.color, size: selected.size, design: selected.design, backName: "", backNumber: "" });
+    document.getElementById("qty").value = 1;
+  }
   renderCart();
   showToast("✅ เพิ่มลงตะกร้าแล้ว");
 }
@@ -471,38 +636,52 @@ function editNumber(i, el) { el.value = cleanNumber(el.value); cart[i].backNumbe
 
 function removeItem(i) { cart.splice(i, 1); renderCart(); }
 
+const openGroups = new Set();   // จำว่ากลุ่มไหนกางอยู่
 function renderCart() {
   const qty = cart.length;
   const box = document.getElementById("cartItems");
 
   box.innerHTML = qty === 0
     ? '<p style="color:#999; padding:10px 0">ยังไม่มีสินค้าในตะกร้า</p>'
-    : cart.map((it, i) => `
-      <div class="cart-item">
-        <div>
-          <b>#${i + 1} Pharmacy Core Jersey</b><br>
-          ${COLORS[it.color].label} · ไซส์ ${it.size}<br>
-          <label class="cart-name">ชื่อหลังเสื้อ
-            <input type="text" value="${it.backName}" maxlength="${NAME_MAX}" autocomplete="off" oninput="editName(${i}, this)">
-          </label>
-          <label class="cart-name">เบอร์ (ไม่บังคับ)
-            <input type="text" value="${it.backNumber}" maxlength="2" inputmode="numeric" autocomplete="off" oninput="editNumber(${i}, this)">
-          </label>
-        </div>
-        <button class="remove-btn" onclick="removeItem(${i})">✕</button>
-      </div>`).join("");
+    : PRODUCTS.filter(p => cart.some(it => it.id === p.id)).map(p => {
+      const rows = cart.map((it, i) => [it, i]).filter(([it]) => it.id === p.id);
+      return `
+      <details class="cart-group" ${openGroups.has(p.id) ? "open" : ""} ontoggle="this.open ? openGroups.add('${p.id}') : openGroups.delete('${p.id}')">
+        <summary><span><b>${p.name}</b><br>${rows.length} ชิ้น · ฿${calcPrice(rows.map(r => r[0])).toLocaleString()}</span><span class="more">รายละเอียด ▾</span></summary>
+        ${rows.map(([it, i], n) => `
+        <div class="cart-item">
+          <div>
+            <b>ชิ้นที่ ${n + 1}</b> ${describe(it)}
+            ${p.jersey ? `
+            <label class="cart-name">ชื่อหลังเสื้อ
+              <input type="text" value="${it.backName}" maxlength="${NAME_MAX}" autocomplete="off" oninput="editName(${i}, this)">
+            </label>
+            <label class="cart-name">เบอร์ (ไม่บังคับ)
+              <input type="text" value="${it.backNumber}" maxlength="2" inputmode="numeric" autocomplete="off" oninput="editNumber(${i}, this)">
+            </label>` : ""}
+          </div>
+          <button class="remove-btn" onclick="removeItem(${i})" aria-label="ลบ">✕</button>
+        </div>`).join("")}
+      </details>`;
+    }).join("");
 
-  const normal = qty * PRICE_ONE;
-  const total = calcPrice(qty);
+  const normal = cart.reduce((t, it) => t + byId(it.id).price, 0);
+  const total = calcPrice();
   const discount = normal - total;
 
   document.getElementById("summary").innerHTML = qty === 0 ? "" : `
-    <div><span>จำนวน</span><span>${qty} ตัว</span></div>
+    <div><span>จำนวน</span><span>${qty} ชิ้น</span></div>
     <div><span>ราคาปกติ</span><span>฿${normal.toLocaleString()}</span></div>
-    ${discount > 0 ? `<div class="discount"><span>ส่วนลดโปร 2 ตัว 600฿</span><span>-฿${discount.toLocaleString()}</span></div>` : ""}
+    ${discount > 0 ? `<div class="discount"><span>ส่วนลดโปรโมชัน</span><span>-฿${discount.toLocaleString()}</span></div>` : ""}
     <div class="grand"><span>ยอดรวม</span><span>฿${total.toLocaleString()}</span></div>`;
 
-  document.getElementById("promoHint").style.display = qty % 2 === 1 ? "block" : "none";
+  const hints = PRODUCTS.filter(p => p.bundle).map(p => {
+    const rest = cart.filter(it => it.id === p.id).length % p.bundle[0];
+    return rest ? `💡 ${p.name}: เพิ่มอีก ${p.bundle[0] - rest} ชิ้น ได้ราคาโปร ${p.bundle[0]} ชิ้น ${p.bundle[1]}฿` : "";
+  }).filter(Boolean);
+  const hint = document.getElementById("promoHint");
+  hint.textContent = hints.join(" | ");
+  hint.style.display = hints.length ? "block" : "none";
   document.getElementById("cartCount").textContent = qty;
   document.getElementById("payBtn").disabled = qty === 0;
 }
@@ -510,7 +689,7 @@ function renderCart() {
 // ================== Checkout ==================
 function openCheckout() {
   if (cart.length === 0) return;
-  if (cart.some(it => !it.backName)) { showToast("⚠️ มีเสื้อที่ยังไม่ได้ใส่ชื่อ"); return; }
+  if (cart.some(it => byId(it.id).jersey && !it.backName)) { showToast("⚠️ มีเสื้อที่ยังไม่ได้ใส่ชื่อ"); return; }
   goStep(1);
   document.getElementById("checkoutModal").classList.add("show");
 }
@@ -525,6 +704,49 @@ function goStep(n) {
   });
 }
 
+const SHIPPING_FEE = 40;
+const isPost = () => document.getElementById("delivery").value === "post";
+const orderTotal = () => calcPrice() + (isPost() ? SHIPPING_FEE : 0);
+function onDelivery() {
+  document.getElementById("addressGroup").style.display = isPost() ? "block" : "none";
+  document.getElementById("pickupNote").style.display = document.getElementById("delivery").value === "pickup" ? "block" : "none";
+}
+
+async function saveQR() {
+  const url = document.getElementById("qrImage").src;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = "promptpay-qr.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    showToast("ถ้าไม่พบรูป ให้กดค้างที่ QR แล้วเลือกบันทึกรูป");
+  } catch (e) {
+    showToast("กดค้างที่รูป QR แล้วเลือกบันทึกรูป");
+  }
+}
+
+async function checkStatus() {
+  const orderId = document.getElementById("trackId").value.trim().toUpperCase();
+  const phone = document.getElementById("trackPhone").value.trim();
+  const out = document.getElementById("trackResult");
+  const btn = document.getElementById("trackBtn");
+  if (!orderId || !phone) { out.textContent = "กรุณากรอกเลขออเดอร์และเบอร์โทร"; return; }
+  btn.disabled = true; out.textContent = "⏳ กำลังตรวจสอบ...";
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "status", orderId, phone }) });
+    const d = await res.json();
+    if (d.status !== "success") throw new Error(d.message);
+    out.textContent = `สถานะ: ${d.orderStatus}\nการรับสินค้า: ${d.delivery || "-"}` +
+      (d.tracking ? `\nเลขพัสดุ: ${d.tracking}` : "") + `\n\n${d.items}\nยอดรวม ฿${d.total}`;
+  } catch (e) {
+    out.textContent = "ตรวจสอบไม่ได้: " + e.message;
+  }
+  btn.disabled = false;
+}
+
 function goToPayment() {
   const name = document.getElementById("custName").value.trim();
   const phone = document.getElementById("custPhone").value.trim();
@@ -532,12 +754,14 @@ function goToPayment() {
 
   if (!name)    { alert("กรุณากรอกชื่อ-นามสกุล"); return; }
   if (!/^0\d{8,9}$/.test(phone)) { alert("กรุณากรอกเบอร์โทรให้ถูกต้อง (เช่น 0812345678)"); return; }
-  if (!address) { alert("กรุณากรอกที่อยู่จัดส่ง"); return; }
+  if (!document.getElementById("delivery").value) { alert("กรุณาเลือกวิธีรับสินค้า"); return; }
+  if (isPost() && !address) { alert("กรุณากรอกที่อยู่จัดส่ง"); return; }
 
-  const total = calcPrice(cart.length);
+  const total = orderTotal();
   document.getElementById("orderSummary").innerHTML =
-    cart.map((it, i) => `<div>${i + 1}. ${COLORS[it.color].label} · ${it.size} · <b>${it.backName}</b>${it.backNumber ? " · เบอร์ <b>" + it.backNumber + "</b>" : ""}</div>`).join("") +
-    `<div style="margin-top:6px; font-weight:700">รวม ${cart.length} ตัว = ฿${total.toLocaleString()}</div>`;
+    cart.map((it, i) => `<div>${i + 1}. ${byId(it.id).name} ${describe(it)}${it.backName ? " · <b>" + it.backName + "</b>" : ""}${it.backNumber ? " · เบอร์ <b>" + it.backNumber + "</b>" : ""}</div>`).join("") +
+    `<div>${isPost() ? "ส่งไปรษณีย์ ฿" + SHIPPING_FEE : "นัดรับที่คณะ"}</div>` +
+    `<div style="margin-top:6px; font-weight:700">รวม ${cart.length} ชิ้น = ฿${total.toLocaleString()}</div>`;
   document.getElementById("qrImage").src = `https://promptpay.io/${PROMPTPAY_ID}/${total}.png`;
   document.getElementById("qrAmount").textContent = total.toLocaleString();
 
@@ -651,10 +875,13 @@ async function submitOrder() {
     name: document.getElementById("custName").value.trim(),
     phone: document.getElementById("custPhone").value.trim(),
     contact: document.getElementById("custContact").value.trim(),
-    address: document.getElementById("custAddress").value.trim(),
+    address: isPost() ? document.getElementById("custAddress").value.trim() : "",
+    delivery: isPost() ? "ส่งไปรษณีย์" : "นัดรับที่คณะ",
     qty: cart.length,
-    total: calcPrice(cart.length),
-    items: cart.map(it => ({ color: COLORS[it.color].label, size: it.size, backName: it.backName, backNumber: it.backNumber })),
+    total: orderTotal(),
+    // ใส่ชื่อสินค้าไว้ในช่อง color ด้วย เพื่อให้ Apps Script เดิมยังบันทึกได้ว่าสั่งอะไร
+    items: cart.map(it => ({ product: byId(it.id).name, color: [byId(it.id).name, it.color && C[it.color][0], it.design].filter(Boolean).join(" "),
+      size: it.size || "-", backName: it.backName, backNumber: it.backNumber })),
     slipBase64: slipData.base64,
     slipType: slipData.type,
     slipName: slipData.name
@@ -679,6 +906,7 @@ async function submitOrder() {
     cart = [];
     renderCart();
     ["custName", "custPhone", "custContact", "custAddress"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("delivery").value = ""; onDelivery();
   } catch (err) {
     let msg = err.message || String(err);
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
@@ -700,7 +928,7 @@ function showToast(msg) {
 }
 
 renderSlider();
-renderOptions();
+renderHome();
 renderCart();
 </script>
 </body>
