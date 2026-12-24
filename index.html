@@ -229,6 +229,11 @@
   .order-box summary::-webkit-details-marker { display: none; }
   .order-box div { border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px; }
 
+  .st-item { margin-bottom: 10px; }
+  .st-opts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; }
+  .st-cell { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .st-cell .swatch { display: inline-block; }
+
   @media (max-width: 850px) {
     .shop-layout { grid-template-columns: 1fr; }
     .cart-box { position: static; }
@@ -731,6 +736,43 @@ async function saveQR() {
   }
 }
 
+// แยกข้อความจากชีต เช่น "1. ชื่อสินค้า สีดำ ไซส์ S ชื่อ A เบอร์ 0" เป็นบรรทัดสินค้า + บรรทัดตัวเลือก
+function parseItem(line) {
+  const m = line.match(/^(.*?) ไซส์ (\S+)(?: ชื่อ (.*?))?(?: เบอร์ (\d+))?$/);
+  if (!m) return { title: line };
+  let [, title, size, name, number] = m;
+  const color = Object.values(C).find(c => title.endsWith(" " + c[0]));
+  if (color) title = title.slice(0, -color[0].length - 1);
+  const design = (title.match(/ (ลาย \d+)$/) || [])[1];
+  if (design) title = title.slice(0, -design.length - 1);
+  return { title, color, design, size: size === "-" ? "" : size, name, number };
+}
+function itemRow(line) {
+  const it = parseItem(line);
+  const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
+  const item = make("section", "st-item");
+  item.append(make("p", "st-title", it.title));
+  const row = make("p", "st-opts");
+  const add = (label, value) => {
+    const cell = make("span", "st-cell", label + " ");
+    cell.append(make("b", "", value));
+    row.append(cell);
+    return cell;
+  };
+  if (it.color) {
+    const cell = add("สี :", it.color[0].replace(/^สี/, ""));
+    const dot = make("span", "swatch");
+    dot.style.background = it.color[1];
+    cell.insertBefore(dot, cell.lastChild);
+  }
+  if (it.design) add("ลาย :", it.design.replace("ลาย ", ""));
+  if (it.size) add("ไซส์", it.size);
+  if (it.name) add("ชื่อ :", it.name);
+  if (it.number) add("เบอร์ :", it.number);
+  if (row.childNodes.length) item.append(row);
+  return item;
+}
+
 async function checkStatus() {
   const phone = document.getElementById("trackPhone").value.trim();
   const out = document.getElementById("trackResult");
@@ -751,14 +793,7 @@ async function checkStatus() {
       head.textContent = `ออเดอร์ ${o.orderId} · ${o.date}\nสถานะ: ${o.orderStatus}\nดูรายละเอียด ▾`;
       const body = document.createElement("div");
       body.append(`การรับสินค้า: ${o.delivery || "-"}\nบริษัทขนส่ง: ${o.carrier || "-"}\nเลขพัสดุ: ${o.tracking || "-"}\n\n`);
-      // ทำ ไซส์ / ชื่อ / เบอร์ เป็นตัวเข้ม
-      String(o.items).split("\n").forEach(line => {
-        line.split(/(ไซส์ (?!-)\S+|ชื่อ .+?(?= เบอร์ |$)|เบอร์ \d+)/).forEach((part, i) => {
-          if (i % 2) { const b = document.createElement("b"); b.textContent = part; body.append(b); }
-          else body.append(part);
-        });
-        body.append("\n");
-      });
+      String(o.items).split("\n").forEach(line => body.append(itemRow(line)));
       body.append(`ยอดรวม ฿${o.total}`);
       box.append(head, body);
       out.append(box);
