@@ -750,7 +750,16 @@ async function checkStatus() {
       const head = document.createElement("summary");
       head.textContent = `ออเดอร์ ${o.orderId} · ${o.date}\nสถานะ: ${o.orderStatus}\nดูรายละเอียด ▾`;
       const body = document.createElement("div");
-      body.textContent = `การรับสินค้า: ${o.delivery || "-"}\nเลขพัสดุ: ${o.tracking || "-"}\n\n${o.items}\nยอดรวม ฿${o.total}`;
+      body.append(`การรับสินค้า: ${o.delivery || "-"}\nเลขพัสดุ: ${o.tracking || "-"}\n\n`);
+      // ทำ ไซส์ / ชื่อ / เบอร์ เป็นตัวเข้ม
+      String(o.items).split("\n").forEach(line => {
+        line.split(/(ไซส์ (?!-)\S+|ชื่อ .+?(?= เบอร์ |$)|เบอร์ \d+)/).forEach((part, i) => {
+          if (i % 2) { const b = document.createElement("b"); b.textContent = part; body.append(b); }
+          else body.append(part);
+        });
+        body.append("\n");
+      });
+      body.append(`ยอดรวม ฿${o.total}`);
       box.append(head, body);
       out.append(box);
     });
