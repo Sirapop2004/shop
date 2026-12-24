@@ -330,7 +330,6 @@
 <div id="track" class="page">
   <div style="max-width:460px; margin:24px auto; padding:20px; background:#fff; color:#222; border-radius:14px">
     <h2>📦 เช็กสถานะออเดอร์</h2>
-    <div class="form-group"><label>เลขออเดอร์</label><input type="text" id="trackId" placeholder="RX12345678"></div>
     <div class="form-group"><label>เบอร์โทรที่ใช้สั่ง</label><input type="tel" id="trackPhone" maxlength="10"></div>
     <button class="confirm-btn" id="trackBtn" onclick="checkStatus()">ตรวจสอบ</button>
     <div id="trackResult" style="margin-top:14px; white-space:pre-line; line-height:1.7"></div>
@@ -728,19 +727,19 @@ async function saveQR() {
 }
 
 async function checkStatus() {
-  const orderId = document.getElementById("trackId").value.trim().toUpperCase();
   const phone = document.getElementById("trackPhone").value.trim();
   const out = document.getElementById("trackResult");
   const btn = document.getElementById("trackBtn");
-  if (!orderId || !phone) { out.textContent = "กรุณากรอกเลขออเดอร์และเบอร์โทร"; return; }
+  if (!/^0[0-9]{8,9}$/.test(phone)) { out.textContent = "กรุณากรอกเบอร์โทรให้ถูกต้อง"; return; }
   btn.disabled = true; out.textContent = "⏳ กำลังตรวจสอบ...";
   try {
     const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "status", orderId, phone }) });
+      body: JSON.stringify({ action: "status", phone }) });
     const d = await res.json();
     if (d.status !== "success") throw new Error(d.message);
-    out.textContent = `สถานะ: ${d.orderStatus}\nการรับสินค้า: ${d.delivery || "-"}` +
-      (d.tracking ? `\nเลขพัสดุ: ${d.tracking}` : "") + `\n\n${d.items}\nยอดรวม ฿${d.total}`;
+    // สคริปต์ส่งมาเรียงจากล่าสุดไปเก่าสุด
+    out.textContent = d.orders.map(o => `ออเดอร์ ${o.orderId} · ${o.date}\nสถานะ: ${o.orderStatus}\nการรับสินค้า: ${o.delivery || "-"}` +
+      (o.tracking ? `\nเลขพัสดุ: ${o.tracking}` : "") + `\n${o.items}\nยอดรวม ฿${o.total}`).join("\n\n──────────\n\n");
   } catch (e) {
     out.textContent = "ตรวจสอบไม่ได้: " + e.message;
   }
