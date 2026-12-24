@@ -750,7 +750,7 @@ async function checkStatus() {
       const head = document.createElement("summary");
       head.textContent = `ออเดอร์ ${o.orderId} · ${o.date}\nสถานะ: ${o.orderStatus}\nดูรายละเอียด ▾`;
       const body = document.createElement("div");
-      body.append(`การรับสินค้า: ${o.delivery || "-"}\nเลขพัสดุ: ${o.tracking || "-"}\n\n`);
+      body.append(`การรับสินค้า: ${o.delivery || "-"}\nบริษัทขนส่ง: ${o.carrier || "-"}\nเลขพัสดุ: ${o.tracking || "-"}\n\n`);
       // ทำ ไซส์ / ชื่อ / เบอร์ เป็นตัวเข้ม
       String(o.items).split("\n").forEach(line => {
         line.split(/(ไซส์ (?!-)\S+|ชื่อ .+?(?= เบอร์ |$)|เบอร์ \d+)/).forEach((part, i) => {
