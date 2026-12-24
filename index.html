@@ -224,6 +224,11 @@
   .cart-group .more { color: var(--maroon); font-weight: 600; white-space: nowrap; }
   .cart-group .cart-item { padding-left: 10px; border-bottom: none; }
 
+  .order-box { border: 2px solid #eee; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; overflow-wrap: anywhere; }
+  .order-box summary { cursor: pointer; list-style: none; font-weight: 600; color: var(--maroon); }
+  .order-box summary::-webkit-details-marker { display: none; }
+  .order-box div { border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px; }
+
   @media (max-width: 850px) {
     .shop-layout { grid-template-columns: 1fr; }
     .cart-box { position: static; }
@@ -737,9 +742,18 @@ async function checkStatus() {
       body: JSON.stringify({ action: "status", phone }) });
     const d = await res.json();
     if (d.status !== "success") throw new Error(d.message);
-    // สคริปต์ส่งมาเรียงจากล่าสุดไปเก่าสุด
-    out.textContent = d.orders.map(o => `ออเดอร์ ${o.orderId} · ${o.date}\nสถานะ: ${o.orderStatus}\nการรับสินค้า: ${o.delivery || "-"}` +
-      (o.tracking ? `\nเลขพัสดุ: ${o.tracking}` : "") + `\n${o.items}\nยอดรวม ฿${o.total}`).join("\n\n──────────\n\n");
+    // สคริปต์ส่งมาเรียงจากล่าสุดไปเก่าสุด (ใช้ textContent กันข้อความลูกค้าถูกรันเป็นโค้ด)
+    out.textContent = "";
+    d.orders.forEach(o => {
+      const box = document.createElement("details");
+      box.className = "order-box";
+      const head = document.createElement("summary");
+      head.textContent = `ออเดอร์ ${o.orderId} · ${o.date}\nสถานะ: ${o.orderStatus}\nดูรายละเอียด ▾`;
+      const body = document.createElement("div");
+      body.textContent = `การรับสินค้า: ${o.delivery || "-"}\nเลขพัสดุ: ${o.tracking || "-"}\n\n${o.items}\nยอดรวม ฿${o.total}`;
+      box.append(head, body);
+      out.append(box);
+    });
   } catch (e) {
     out.textContent = "ตรวจสอบไม่ได้: " + e.message;
   }
@@ -929,9 +943,6 @@ function showToast(msg) {
 renderSlider();
 renderHome();
 renderCart();
-</script>
-</body>
-</html>
 </script>
 </body>
 </html>
